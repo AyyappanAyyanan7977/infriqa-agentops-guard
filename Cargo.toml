@@ -1,0 +1,11 @@
+[package]
+name = "agentops_core"
+version = "0.1.0"
+edition = "2021"
+
+[lib]
+name = "agentops_core"
+crate-type = ["cdylib", "rlib"]
+
+[dependencies]
+pyo3 = { version = ">=0.23,<0.31", features = ["abi3-py310"] }

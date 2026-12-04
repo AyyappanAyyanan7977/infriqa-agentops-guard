@@ -1,0 +1,31 @@
+name: Build & Operate Verification CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  verify-hybrid-control-plane:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: dtolnay/rust-toolchain@stable
+      - name: Install build and runtime dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install maturin fastapi "uvicorn[standard]" pydantic httpx pytest pytest-asyncio
+      - name: Run Rust unit tests
+        run: cargo test --lib
+      - name: Build Rust PyO3 wheel and install
+        run: maturin develop --release
+      - name: Run integration tests & operational ablation benchmark
+        env:
+          PYTHONPATH: .
+        run: |
+          pytest -v
+          python tests/benchmark.py
+          python tests/ablation_report.py
